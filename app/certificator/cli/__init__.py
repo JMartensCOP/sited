@@ -1,0 +1,2 @@
+"""Certificator CLI module."""
+

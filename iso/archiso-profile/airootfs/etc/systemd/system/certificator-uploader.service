@@ -1,0 +1,17 @@
+[Unit]
+Description=Certificator Upload Queue Service
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/run/certificator/upload_queue.db
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/certificator --uploader-daemon
+Restart=always
+RestartSec=30
+Environment="HOME=/root"
+WorkingDirectory=/run/certificator
+
+[Install]
+WantedBy=multi-user.target
+

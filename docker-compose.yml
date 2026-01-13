@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # Certificator API Server
+  certificator-server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: certificator-server
+    ports:
+      - "${CERT_SERVER_PORT:-8443}:8443"
+    volumes:
+      - certificator-data:/var/lib/certificator
+      - ./keys:/var/lib/certificator/keys:ro  # Read-only keys
+    environment:
+      - DATABASE_URL=sqlite:///var/lib/certificator/db/certificator.db
+      - BUNDLE_STORAGE_PATH=/var/lib/certificator/bundles
+      - CERT_SITE_ID=${CERT_SITE_ID:-DEFAULT}
+    restart: unless-stopped
+    networks:
+      - certificator-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8443/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # PXE Boot Server (dnsmasq + nginx)
+  pxe-server:
+    build:
+      context: .
+      dockerfile: pxe/Dockerfile
+    container_name: certificator-pxe
+    # Network configuration will be overridden by compose override files
+    # Default: bridge network with privileged mode
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - pxe-boot:/srv/certificator/http/boot
+      - pxe-tftp:/srv/certificator/tftp
+      - ./pxe/dnsmasq/certificator.conf:/etc/dnsmasq.d/certificator.conf:ro
+      - ./pxe/nginx/certificator-boot.conf:/etc/nginx/http.d/certificator-boot.conf:ro
+      - ./pxe/ipxe/menu.ipxe:/srv/certificator/http/boot/menu.ipxe:ro
+    environment:
+      - PXE_INTERFACE=${PXE_INTERFACE:-eth0}
+      - PXE_CONTAINER_IP=${PXE_CONTAINER_IP:-192.168.1.10}
+    restart: unless-stopped
+    networks:
+      - certificator-net
+    healthcheck:
+      test: ["CMD", "sh", "-c", "pgrep -f 'dnsmasq|nginx'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  certificator-data:
+    driver: local
+  pxe-boot:
+    driver: local
+  pxe-tftp:
+    driver: local
+
+networks:
+  certificator-net:
+    driver: bridge
+

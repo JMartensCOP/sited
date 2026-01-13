@@ -1,0 +1,111 @@
+# Certificator - Arch Linux Live Environment Packages
+# Generated for archiso
+
+# Base system
+base
+linux
+linux-firmware
+mkinitcpio
+mkinitcpio-archiso
+mkinitcpio-nfs-utils
+syslinux
+
+# Boot
+efibootmgr
+grub
+
+# System utilities
+systemd
+dbus
+sudo
+
+# Networking
+dhcpcd
+iproute2
+iputils
+networkmanager
+openssh
+curl
+wget
+
+# Hardware detection & info
+dmidecode
+lshw
+pciutils
+usbutils
+hdparm
+nvme-cli
+smartmontools
+i2c-tools
+lm_sensors
+acpi
+
+# CPU testing
+stress-ng
+cpupower
+
+# Memory testing
+memtester
+
+# Storage testing
+fio
+parted
+gptfdisk
+dosfstools
+e2fsprogs
+
+# Network testing
+ethtool
+iperf3
+traceroute
+bind-tools
+
+# GPU (minimal)
+mesa
+mesa-utils
+vulkan-tools
+vulkan-icd-loader
+libva-utils
+
+# Power/Battery
+upower
+
+# Python runtime
+python
+python-pip
+python-setuptools
+python-wheel
+
+# Python packages (pre-installed)
+python-aiohttp
+python-pydantic
+python-jinja
+python-cryptography
+
+# TUI dependencies
+python-rich
+
+# PDF generation dependencies
+python-pillow
+python-reportlab
+
+# Utilities
+jq
+unzip
+zip
+rsync
+tmux
+vim
+nano
+htop
+tree
+
+# Fonts (for PDF)
+ttf-dejavu
+ttf-liberation
+
+# For optional web kiosk mode
+# chromium
+# xorg-server
+# xorg-xinit
+

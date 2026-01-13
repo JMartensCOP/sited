@@ -1,0 +1,2 @@
+"""Certificator server application."""
+

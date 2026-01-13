@@ -1,0 +1,32 @@
+# Docker Compose override for Macvlan network (recommended for bridged adapters)
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.macvlan.yml up
+
+version: '3.8'
+
+services:
+  pxe-server:
+    # Remove privileged mode (not needed with Macvlan)
+    privileged: false
+    cap_add: []
+    # Use Macvlan network instead of bridge
+    networks:
+      certificator-net:
+        # Keep connection to API server
+      pxe-macvlan:
+        # Direct connection to physical network
+        ipv4_address: ${PXE_CONTAINER_IP:-192.168.1.10}
+
+networks:
+  certificator-net:
+    driver: bridge
+    # Keep bridge for server communication
+  pxe-macvlan:
+    driver: macvlan
+    driver_opts:
+      parent: ${PXE_INTERFACE:-eth0}  # Physical network interface
+    ipam:
+      config:
+        - subnet: ${PXE_SUBNET:-192.168.1.0/24}
+          gateway: ${PXE_GATEWAY:-192.168.1.1}
+          ip_range: ${PXE_CONTAINER_IP:-192.168.1.10}/32
+

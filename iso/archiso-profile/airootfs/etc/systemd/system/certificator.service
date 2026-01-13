@@ -1,0 +1,24 @@
+[Unit]
+Description=Certificator Hardware Testing Suite
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/usr/local/bin/certificator
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/certificator --tui
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+Restart=on-failure
+RestartSec=5
+Environment="TERM=linux"
+Environment="HOME=/root"
+WorkingDirectory=/root
+
+[Install]
+WantedBy=multi-user.target
+

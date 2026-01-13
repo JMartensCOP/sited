@@ -1,0 +1,129 @@
+#!ipxe
+# =============================================================================
+# CERTIFICATOR MAIN BOOT MENU
+# =============================================================================
+
+# Server configuration - ADJUST THESE FOR YOUR ENVIRONMENT
+set server-ip ${next-server}
+set boot-url http://${server-ip}/boot
+set api-url https://${server-ip}:8443
+
+# Default values
+isset ${site-id} || set site-id DEFAULT
+isset ${cert-offline} || set cert-offline false
+
+# Timeout for auto-boot (milliseconds)
+set menu-timeout 30000
+
+# -----------------------------------------------------------------------------
+# MAIN MENU
+# -----------------------------------------------------------------------------
+:menu
+menu Certificator Hardware Testing Suite
+item --gap --                       ════════════════════════════════════════
+item --key q quick                  [Q] Quick Test (~5 min)
+item --key f full                   [F] Full Test (~30 min)
+item --key d diag                   [D] Diagnostics Only
+item --key o offline                [O] Offline Mode (no upload)
+item --gap --                       ════════════════════════════════════════
+item --key s shell                  [S] iPXE Shell
+item --key r reboot                 [R] Reboot
+item --gap --                       ════════════════════════════════════════
+choose --timeout ${menu-timeout} --default quick selected || goto menu
+goto ${selected}
+
+# -----------------------------------------------------------------------------
+# QUICK TEST
+# -----------------------------------------------------------------------------
+:quick
+set profile quick
+set cert-offline false
+echo Starting Quick Test profile...
+goto boot
+
+# -----------------------------------------------------------------------------
+# FULL TEST
+# -----------------------------------------------------------------------------
+:full
+set profile full
+set cert-offline false
+echo Starting Full Test profile (this will take ~30 minutes)...
+goto boot
+
+# -----------------------------------------------------------------------------
+# DIAGNOSTICS ONLY
+# -----------------------------------------------------------------------------
+:diag
+set profile diag
+set cert-offline false
+echo Starting Diagnostics mode...
+goto boot
+
+# -----------------------------------------------------------------------------
+# OFFLINE MODE
+# -----------------------------------------------------------------------------
+:offline
+set profile quick
+set cert-offline true
+echo Starting Offline mode - results will be saved to USB only...
+goto boot
+
+# -----------------------------------------------------------------------------
+# BOOT SEQUENCE
+# -----------------------------------------------------------------------------
+:boot
+echo
+echo ══════════════════════════════════════════════════════════════════
+echo   Loading Certificator
+echo ══════════════════════════════════════════════════════════════════
+echo   Server:  ${server-ip}
+echo   Profile: ${profile}
+echo   Site:    ${site-id}
+echo   Offline: ${cert-offline}
+echo ══════════════════════════════════════════════════════════════════
+echo
+
+echo Loading kernel...
+kernel ${boot-url}/arch/boot/x86_64/vmlinuz-linux \
+    initrd=initramfs-linux.img \
+    archisobasedir=arch \
+    archiso_http_srv=${boot-url}/ \
+    ip=dhcp \
+    cert_server=${api-url} \
+    cert_site=${site-id} \
+    cert_profile=${profile} \
+    cert_offline=${cert-offline} \
+    cow_spacesize=2G \
+    copytoram=n
+
+echo Loading initramfs...
+initrd ${boot-url}/arch/boot/x86_64/initramfs-linux.img
+
+echo Booting...
+boot || goto failed
+
+# -----------------------------------------------------------------------------
+# ERROR HANDLING
+# -----------------------------------------------------------------------------
+:failed
+echo
+echo ══════════════════════════════════════════════════════════════════
+echo   BOOT FAILED
+echo ══════════════════════════════════════════════════════════════════
+echo   Check that the boot server is reachable at ${server-ip}
+echo
+echo   Press any key to return to menu...
+prompt
+goto menu
+
+# -----------------------------------------------------------------------------
+# UTILITIES
+# -----------------------------------------------------------------------------
+:shell
+echo Type 'exit' to return to menu
+shell
+goto menu
+
+:reboot
+reboot
+

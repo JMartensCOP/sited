@@ -1,0 +1,24 @@
+# Docker Compose override for Bridge network with privileged mode (fallback)
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.bridge.yml up
+
+version: '3.8'
+
+services:
+  pxe-server:
+    # Use host network mode for DHCP to work properly
+    network_mode: host
+    # Privileged mode required for DHCP
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun
+    # Remove network from networks list when using host mode
+    networks: []
+
+networks:
+  certificator-net:
+    driver: bridge
+    # Only API server uses this network in bridge mode
+
